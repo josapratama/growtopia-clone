@@ -79,11 +79,19 @@ export function createPlayerStore(dataDir) {
       .slice(0, limit);
   }
 
+  function close() {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+  }
+
   loadPlayersFromDisk();
   return {
     players,
     getOrCreatePlayerProfile,
     updatePlayerProfile,
     getLeaderboard,
+    close,
   };
 }

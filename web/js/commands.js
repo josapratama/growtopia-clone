@@ -16,7 +16,7 @@ export function handleSlashCommand(commandText) {
 
   switch (cmd) {
     case "/help":
-      addChat("Help", "Commands: /help, /me, /respawn, /kill, /trash <qty>, /drop <qty>, /who, /access <name>, /weather <type>, /kick <name>, /rules, /clear");
+      addChat("Help", "Commands: /help, /me, /respawn, /kill, /trash <qty>, /drop <qty>, /who, /access <name>, /weather <type>, /kick <name>, /ban <name>, /unban <name>, /rules, /clear");
       break;
 
     case "/me": {
@@ -131,6 +131,34 @@ export function handleSlashCommand(commandText) {
       }
       sendWs({ type: "KICK_PLAYER", target: arg1.trim() });
       showToast(`Kicked ${arg1}!`);
+      break;
+    }
+
+    case "/ban": {
+      if (!arg1) {
+        showToast("Usage: /ban <username>");
+        return;
+      }
+      if (!state.worldLock || state.worldLock.owner !== state.username) {
+        showToast("You must be the world owner to ban!");
+        return;
+      }
+      sendWs({ type: "BAN_PLAYER", target: arg1.trim() });
+      showToast(`Banned ${arg1} from world!`);
+      break;
+    }
+
+    case "/unban": {
+      if (!arg1) {
+        showToast("Usage: /unban <username>");
+        return;
+      }
+      if (!state.worldLock || state.worldLock.owner !== state.username) {
+        showToast("You must be the world owner to unban!");
+        return;
+      }
+      sendWs({ type: "UNBAN_PLAYER", target: arg1.trim() });
+      showToast(`Unbanned ${arg1} from world!`);
       break;
     }
 

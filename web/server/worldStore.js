@@ -129,6 +129,13 @@ export function createWorldStore(dataDir) {
     return list.sort((a, b) => b.playerCount - a.playerCount || a.name.localeCompare(b.name));
   }
 
+  function close() {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
+  }
+
   loadWorldsFromDisk();
   return {
     persistentWorlds,
@@ -139,5 +146,6 @@ export function createWorldStore(dataDir) {
     isWorldOwner,
     isWorldAuthorized,
     listWorldSummaries,
+    close,
   };
 }

@@ -306,6 +306,20 @@ export function attachWsHandlers(wss, worldStore, playerStore) {
             break;
           }
 
+          case "UNBAN_PLAYER": {
+            if (!currentWorld) return;
+            const worldData = getOrCreateWorld(currentWorld);
+            if (!isWorldOwner(worldData, username)) {
+              sendLockAlert(ws, worldData);
+              return;
+            }
+            const target = sanitizeUsername(data.target);
+            if (!target) return;
+            worldData.bans = (worldData.bans || []).filter((u) => u !== target);
+            saveWorldsToDisk();
+            break;
+          }
+
           case "PLANT_TREE": {
             if (!currentWorld) return;
             const worldData = getOrCreateWorld(currentWorld);

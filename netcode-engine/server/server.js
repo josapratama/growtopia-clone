@@ -44,15 +44,16 @@ wss.on("connection", (ws) => {
   });
 
   ws.on("close", () => {
+    const player = players.get(ws);
     if (player) {
       players.delete(ws);
-      playerSockets.delete(playerId);
-      pendingInputs.delete(playerId);
+      playerSockets.delete(player.id);
+      pendingInputs.delete(player.id);
       broadcast({
-        type: "PLAYER_LEAVE",
-        id: playerId
+        type: MSG_TYPES.PLAYER_LEAVE || "PLAYER_LEAVE",
+        id: player.id
       });
-      console.log(`[NETCODE] Player ${player.name} (${playerId}) disconnected.`);
+      console.log(`[NETCODE] Player ${player.name} (${player.id}) disconnected.`);
     }
   });
 });
@@ -163,7 +164,7 @@ function broadcast(msg) {
 }
 
 // ─── Fixed Authoritative Server Game Loop (20 Hz) ───
-setInterval(() => {
+const tickInterval = setInterval(() => {
   serverTick++;
 
   // 1. Process client inputs & update physics
@@ -215,8 +216,14 @@ setInterval(() => {
   }
 }, 1000 / TICK_RATE);
 
-server.listen(PORT, () => {
-  console.log(`[SANDBOX MMO] Server listening on http://localhost:${PORT}`);
-  console.log(`[SANDBOX MMO] Authoritative Tick Rate: ${TICK_RATE} Hz (${TICK_DT * 1000}ms)`);
-});
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`[SANDBOX MMO] Server listening on http://localhost:${PORT}`);
+    console.log(`[SANDBOX MMO] Authoritative Tick Rate: ${TICK_RATE} Hz (${TICK_DT * 1000}ms)`);
+  });
+} else {
+  server.on("close", () => clearInterval(tickInterval));
+}
+
+module.exports = { app, server, wss, players, playerSockets, pendingInputs, tickInterval };
 

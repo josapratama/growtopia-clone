@@ -105,5 +105,12 @@ test("web server security, world lock auth, ban enforcement, drop validation, an
   wsBob2.send(JSON.stringify({ type: "JOIN_WORLD", world: "TESTLOCK", username: "Bob" }));
   const banAlert = await onceMsg(wsBob2, (m) => m.type === "WORLD_PROTECTION_ALERT");
   assert.match(banAlert.message, /banned/i);
+
+  // Alice unbans Bob -> Bob can rejoin
+  wsAlice.send(JSON.stringify({ type: "UNBAN_PLAYER", target: "Bob" }));
+  await new Promise((r) => setTimeout(r, 50));
+  wsBob2.send(JSON.stringify({ type: "JOIN_WORLD", world: "TESTLOCK", username: "Bob" }));
+  const rejoined = await onceMsg(wsBob2, (m) => m.type === "WORLD_JOINED");
+  assert.equal(rejoined.world, "TESTLOCK");
   wsBob2.close();
 });

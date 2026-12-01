@@ -19,6 +19,10 @@ export function createAppServer({ port = process.env.PORT || 8080, dataDir = pat
   const server = createHttpServer(__dirname, worldStore, playerStore);
   const wss = new WebSocketServer({ server });
   attachWsHandlers(wss, worldStore, playerStore);
+  server.on("close", () => {
+    worldStore.close();
+    playerStore.close();
+  });
   return { server, wss, worldStore, playerStore, port };
 }
 

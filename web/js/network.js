@@ -19,6 +19,11 @@ export function initWebSocket() {
     state.ws.onopen = () => {
       console.log("[WebSocket] Connected to Growtopia game server!");
       addChat("System", "Connected to multiplayer game server.");
+      const netEl = document.getElementById("hud-net-status");
+      if (netEl) {
+        netEl.textContent = "🟢 Online";
+        netEl.style.color = "#4ade80";
+      }
     };
 
     state.ws.onmessage = e => {
@@ -30,10 +35,20 @@ export function initWebSocket() {
 
     state.ws.onclose = () => {
       console.log("[WebSocket] Running in offline standalone simulation.");
+      const netEl = document.getElementById("hud-net-status");
+      if (netEl) {
+        netEl.textContent = "🟡 Offline";
+        netEl.style.color = "#facc15";
+      }
     };
 
     state.ws.onerror = () => {
       console.log("[WebSocket] Offline fallback active.");
+      const netEl = document.getElementById("hud-net-status");
+      if (netEl) {
+        netEl.textContent = "🟡 Offline";
+        netEl.style.color = "#facc15";
+      }
     };
   } catch (e) {
     console.log("[WebSocket] Offline mode active.");

@@ -6,7 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server/server.js",
-    "dev": "node server/server.js"
+    "dev": "node server/server.js",
+    "test": "node --test tests/*.test.js"
   },
   "keywords": ["multiplayer", "netcode", "client-side-prediction", "sandbox", "mmo", "websocket", "tilemap"],
   "author": "Josa Pratama",

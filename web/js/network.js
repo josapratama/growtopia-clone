@@ -46,6 +46,15 @@ export function sendWs(obj) {
   }
 }
 
+export function syncPlayerState() {
+  sendWs({
+    type: "SYNC_PLAYER_STATE",
+    gems: state.gems,
+    inventory: state.backpack,
+    wearables: state.wearables,
+  });
+}
+
 function handleServerMessage(msg) {
   switch (msg.type) {
     case "WORLD_JOINED": {
@@ -64,6 +73,20 @@ function handleServerMessage(msg) {
       state.worldLock = msg.lock || null;
       state.droppedItems = msg.droppedItems || [];
       state.remotePlayers.clear();
+
+      if (msg.playerProfile) {
+        if (typeof msg.playerProfile.gems === "number") {
+          state.gems = msg.playerProfile.gems;
+          const gemEl = document.getElementById("hud-gems");
+          if (gemEl) gemEl.innerText = state.gems;
+        }
+        if (Array.isArray(msg.playerProfile.inventory) && msg.playerProfile.inventory.length > 0) {
+          state.backpack = msg.playerProfile.inventory;
+        }
+        if (msg.playerProfile.wearables) {
+          state.wearables = { ...state.wearables, ...msg.playerProfile.wearables };
+        }
+      }
 
       (msg.players || []).forEach(p => {
         if (p.username !== state.username) {
